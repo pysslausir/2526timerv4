@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>考試計時器</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft JhengHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a237e 0%, #283593 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+        
+        .app-container {
+            width: 95%;
+            max-width: 1200px;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            position: relative;
+            min-height: 700px;
+        }
+        
+        /* 頭部區域 */
+        .header {
+            background: linear-gradient(to right, #3f51b5, #5c6bc0);
+            color: white;
+            padding: 25px 30px;
+            position: relative;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .school-logo {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            width: 80px;
+            height: 80px;
+            background-color: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .school-logo i {
+            font-size: 40px;
+            color: #3f51b5;
+        }
+        
+        .app-title {
+            font-size: 2.2rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+        
+        .app-subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+        
+        /* 主要內容區域 */
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            padding: 30px;
+            min-height: 500px;
+        }
+        
+        /* 科目資訊顯示 */
+        .subject-info {
+            background-color: #e8eaf6;
+            border-radius: 12px;
+            padding: 15px 25px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+            border-left: 5px solid #3f51b5;
+        }
+        
+        .subject-details {
+            flex: 1;
+        }
+        
+        .subject-name {
+            font-size: 1.6rem;
+            font-weight: 600;
+            color: #3f51b5;
+            margin-bottom: 5px;
+        }
+        
+        .exam-date {
+            font-size: 1.2rem;
+            color: #5c6bc0;
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+        
+        .exam-location {
+            font-size: 1.1rem;
+            color: #7986cb;
+            font-weight: 500;
+        }
+        
+        /* 考試時間顯示區域 */
+        .exam-times {
+            display: none;
+            background-color: #f5f7ff;
+            border-radius: 10px;
+            padding: 12px 20px;
+            margin-top: 10px;
+            border: 1px solid #c5cae9;
+        }
+        
+        .exam-times.active {
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .time-item {
+            text-align: center;
+        }
+        
+        .time-label {
+            font-size: 0.9rem;
+            color: #7986cb;
+            margin-bottom: 5px;
+        }
+        
+        .time-value {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #3f51b5;
+        }
+        
+        .time-separator {
+            display: flex;
+            align-items: center;
+            color: #7986cb;
+            font-size: 1.5rem;
+            padding: 0 15px;
+        }
+        
+        /* 計時器主顯示 */
+        .timer-display {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 30px 20px;
+            background: linear-gradient(to bottom right, #f5f7ff, #e8eaf6);
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(63, 81, 181, 0.2);
+        }
+        
+        .timer-label {
+            font-size: 1.4rem;
+            color: #5c6bc0;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+        
+        .timer {
+            font-size: 5.5rem;
+            font-weight: 700;
+            color: #3f51b5;
+            font-family: 'Courier New', monospace;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+            margin: 10px 0;
+        }
+        
+        .timer-status {
+            font-size: 1.5rem;
+            padding: 8px 25px;
+            border-radius: 30px;
+            background-color: #e8eaf6;
+            color: #3f51b5;
+            margin-top: 15px;
+            font-weight: 500;
+        }
+        
+        .timer-controls {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background-color: #3f51b5;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #303f9f;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(48, 63, 159, 0.3);
+        }
+        
+        .btn-secondary {
+            background-color: #5c6bc0;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #3949ab;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(57, 73, 171, 0.3);
+        }
+        
+        .btn-warning {
+            background-color: #ff9800;
+            color: white;
+        }
+        
+        .btn-warning:hover {
+            background-color: #f57c00;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(245, 124, 0, 0.3);
+        }
+        
+        .btn-success {
+            background-color: #4caf50;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background-color: #388e3c;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(56, 142, 60, 0.3);
+        }
+        
+        .btn-danger {
+            background-color: #f44336;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background-color: #d32f2f;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(211, 47, 47, 0.3);
+        }
+        
+        /* 設定面板 */
+        .settings-panel {
+            background-color: #f5f7ff;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(63, 81, 181, 0.1);
+            margin-top: 10px;
+        }
+        
+        .settings-header {
+            background-color: #5c6bc0;
+            color: white;
+            padding: 18px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .settings-header:hover {
+            background-color: #3f51b5;
+        }
+        
+        .settings-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .toggle-icon {
+            transition: transform 0.3s;
+        }
+        
+        .settings-content {
+            padding: 25px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            display: none;
+        }
+        
+        .settings-content.active {
+            display: grid;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #3f51b5;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #c5cae9;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #3f51b5;
+            box-shadow: 0 0 0 2px rgba(63, 81, 181, 0.2);
+        }
+        
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .checkbox-group input {
+            width: auto;
+        }
+        
+        .settings-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: flex-end;
+            margin-top: 10px;
+            grid-column: 1 / -1;
+        }
+        
+        /* 儲存設定管理面板 */
+        .saved-settings-panel {
+            background-color: #f5f7ff;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(63, 81, 181, 0.1);
+            margin-top: 20px;
+        }
+        
+        .saved-settings-header {
+            background-color: #7986cb;
+            color: white;
+            padding: 18px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .saved-settings-header:hover {
+            background-color: #5c6bc0;
+        }
+        
+        .saved-settings-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .saved-settings-content {
+            padding: 25px;
+            display: none;
+        }
+        
+        .saved-settings-content.active {
+            display: block;
+        }
+        
+        .saved-settings-list {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+            border: 1px solid #c5cae9;
+            border-radius: 8px;
+            background-color: white;
+        }
+        
+        .saved-setting-item {
+            padding: 15px 20px;
+            border-bottom: 1px solid #e8eaf6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background-color 0.2s;
+        }
+        
+        .saved-setting-item:hover {
+            background-color: #f5f7ff;
+        }
+        
+        .saved-setting-item:last-child {
+            border-bottom: none;
+        }
+        
+        .setting-info {
+            flex: 1;
+        }
+        
+        .setting-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #3f51b5;
+            margin-bottom: 5px;
+        }
+        
+        .setting-details {
+            font-size: 0.9rem;
+            color: #666;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .setting-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .action-btn {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .load-btn {
+            background-color: #e8eaf6;
+            color: #3f51b5;
+        }
+        
+        .load-btn:hover {
+            background-color: #c5cae9;
+        }
+        
+        .delete-btn {
+            background-color: #ffebee;
+            color: #f44336;
+        }
+        
+        .delete-btn:hover {
+            background-color: #ffcdd2;
+        }
+        
+        .no-settings {
+            text-align: center;
+            padding: 30px;
+            color: #666;
+            font-size: 1.1rem;
+        }
+        
+        .no-settings i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: #c5cae9;
+        }
+        
+        /* 即時時間顯示 - 固定在右下角 */
+        .real-time-clock {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 220px;
+            height: 110px;
+            background-color: rgba(63, 81, 181, 0.9);
+            color: white;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+        }
+        
+        .real-time-label {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-bottom: 8px;
+        }
+        
+        .real-time {
+            font-size: 2.8rem;
+            font-weight: 700;
+            font-family: 'Courier New', monospace;
+        }
+        
+        /* 儲存/載入提示 */
+        .save-load-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: #4caf50;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 1000;
+            transform: translateX(150%);
+            transition: transform 0.5s ease;
+        }
+        
+        .save-load-notification.show {
+            transform: translateX(0);
+        }
+        
+        /* 響應式設計 */
+        @media (max-width: 768px) {
+            .app-container {
+                width: 100%;
+                border-radius: 10px;
+                min-height: 650px;
+            }
+            
+            .header {
+                padding: 20px;
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .school-logo {
+                position: relative;
+                top: 0;
+                right: 0;
+                margin-top: 15px;
+            }
+            
+            .subject-info {
+                flex-direction: column;
+                gap: 10px;
+                align-items: flex-start;
+            }
+            
+            .exam-times.active {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .time-separator {
+                display: none;
+            }
+            
+            .timer {
+                font-size: 4rem;
+            }
+            
+            .settings-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .saved-setting-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            
+            .setting-actions {
+                align-self: flex-end;
+            }
+            
+            .real-time-clock {
+                width: 180px;
+                height: 90px;
+            }
+            
+            .real-time {
+                font-size: 2.2rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .timer {
+                font-size: 3rem;
+            }
+            
+            .timer-controls {
+                flex-direction: column;
+                width: 100%;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .settings-buttons {
+                flex-direction: column;
+            }
+            
+            .saved-settings-buttons {
+                flex-direction: column;
+            }
+            
+            .real-time-clock {
+                width: 150px;
+                height: 80px;
+            }
+            
+            .real-time {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- 頭部區域 -->
+        <div class="header">
+            <div>
+                <h1 class="app-title">考試計時器</h1>
+                <p class="app-subtitle">智能考試時間管理工具</p>
+            </div>
+            <div class="school-logo">
+                <i class="fas fa-university"></i>
+            </div>
+        </div>
+        
+        <!-- 主要內容區域 -->
+        <div class="main-content">
+            <!-- 科目資訊顯示 -->
+            <div class="subject-info">
+                <div class="subject-details">
+                    <div class="subject-name" id="displaySubjectName">數學期末考</div>
+                    <div class="exam-date" id="displayExamDate">2023年6月15日</div>
+                    <div class="exam-location" id="displayExamLocation">第一教學樓 301教室</div>
+                </div>
+            </div>
+            
+            <!-- 考試時間顯示區域 -->
+            <div class="exam-times" id="examTimesDisplay">
+                <div class="time-item">
+                    <div class="time-label">開卷時間</div>
+                    <div class="time-value" id="displayStartTime">09:00</div>
+                </div>
+                <div class="time-separator">
+                    <i class="fas fa-arrow-right"></i>
+                </div>
+                <div class="time-item">
+                    <div class="time-label">收卷時間</div>
+                    <div class="time-value" id="displayEndTime">10:30</div>
+                </div>
+                <div class="time-item">
+                    <div class="time-label">加時時間</div>
+                    <div class="time-value" id="displayExtraTime">15分鐘</div>
+                </div>
+            </div>
+            
+            <!-- 計時器主顯示 -->
+            <div class="timer-display">
+                <div class="timer-label">考試剩餘時間</div>
+                <div class="timer" id="mainTimer">01:30:00</div>
+                <div class="timer-status" id="timerStatus">等待開始</div>
+                
+                <div class="timer-controls">
+                    <button class="btn btn-primary" id="startBtn">
+                        <i class="fas fa-play"></i> 開始計時
+                    </button>
+                    <button class="btn btn-secondary" id="pauseBtn">
+                        <i class="fas fa-pause"></i> 暫停
+                    </button>
+                    <button class="btn btn-warning" id="resetBtn">
+                        <i class="fas fa-redo"></i> 重置
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 設定面板 -->
+            <div class="settings-panel">
+                <div class="settings-header" id="settingsToggle">
+                    <div class="settings-title">
+                        <i class="fas fa-cog"></i> 考試設定
+                    </div>
+                    <div class="toggle-icon">
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                </div>
+                
+                <div class="settings-content" id="settingsContent">
+                    <div class="form-group">
+                        <label for="subjectName"><i class="fas fa-book"></i> 科目名稱</label>
+                        <input type="text" id="subjectName" placeholder="例如：數學期末考" value="數學期末考">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="examLocation"><i class="fas fa-map-marker-alt"></i> 考試地點</label>
+                        <input type="text" id="examLocation" placeholder="例如：第一教學樓 301教室" value="第一教學樓 301教室">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="examDate"><i class="fas fa-calendar-alt"></i> 考試日期</label>
+                        <input type="date" id="examDate" value="2023-06-15">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="startTime"><i class="fas fa-hourglass-start"></i> 開卷時間</label>
+                        <input type="time" id="startTime" value="09:00">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="endTime"><i class="fas fa-hourglass-end"></i> 收卷時間</label>
+                        <input type="time" id="endTime" value="10:30">
+                    </div>
+                    
+                    <div class="form-group">
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="extraTimeCheck">
+                            <label for="extraTimeCheck">是否需要加時</label>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="extraTime"><i class="fas fa-clock"></i> 加時時間（分鐘）</label>
+                        <input type="number" id="extraTime" min="0" max="120" step="1" value="15" placeholder="輸入加時分鐘數">
+                        <p style="font-size: 0.9rem; color: #666; margin-top: 5px;">
+                            <i class="fas fa-info-circle"></i> 可輸入0-120分鐘的任意整數
+                        </p>
+                    </div>
+                    
+                    <div class="form-group">
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="showTimesCheck" checked>
+                            <label for="showTimesCheck">顯示開卷及收卷時間</label>
+                        </div>
+                        <p style="font-size: 0.9rem; color: #666; margin-top: 5px;">
+                            <i class="fas fa-info-circle"></i> 啟用後會在科目資訊下方顯示考試時間
+                        </p>
+                    </div>
+                    
+                    <div class="settings-buttons">
+                        <button class="btn btn-success" id="saveSettingsBtn">
+                            <i class="fas fa-save"></i> 儲存設定
+                        </button>
+                        <button class="btn btn-primary" id="applySettingsBtn">
+                            <i class="fas fa-check-circle"></i> 套用設定
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 儲存設定管理面板 -->
+            <div class="saved-settings-panel">
+                <div class="saved-settings-header" id="savedSettingsToggle">
+                    <div class="saved-settings-title">
+                        <i class="fas fa-folder-open"></i> 已儲存設定
+                    </div>
+                    <div class="toggle-icon">
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                </div>
+                
+                <div class="saved-settings-content" id="savedSettingsContent">
+                    <div class="saved-settings-list" id="savedSettingsList">
+                        <!-- 已儲存設定會動態顯示在這裡 -->
+                    </div>
+                    
+                    <div class="settings-buttons saved-settings-buttons">
+                        <button class="btn btn-secondary" id="refreshSavedBtn">
+                            <i class="fas fa-sync-alt"></i> 重新整理
+                        </button>
+                        <button class="btn btn-danger" id="deleteAllBtn">
+                            <i class="fas fa-trash-alt"></i> 刪除所有設定
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 即時時間顯示 - 固定在右下角 -->
+        <div class="real-time-clock">
+            <div class="real-time-label">目前時間</div>
+            <div class="real-time" id="realTimeClock">00:00:00</div>
+        </div>
+        
+        <!-- 儲存/載入提示 -->
+        <div class="save-load-notification" id="notification">
+            <i class="fas fa-check-circle"></i>
+            <span id="notificationText">設定已儲存</span>
+        </div>
+    </div>
+
+    <script>
+        // DOM元素
+        const mainTimer = document.getElementById('mainTimer');
+        const timerStatus = document.getElementById('timerStatus');
+        const startBtn = document.getElementById('startBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const settingsToggle = document.getElementById('settingsToggle');
+        const settingsContent = document.getElementById('settingsContent');
+        const settingsToggleIcon = settingsToggle.querySelector('.toggle-icon i');
+        const savedSettingsToggle = document.getElementById('savedSettingsToggle');
+        const savedSettingsContent = document.getElementById('savedSettingsContent');
+        const savedSettingsToggleIcon = savedSettingsToggle.querySelector('.toggle-icon i');
+        const savedSettingsList = document.getElementById('savedSettingsList');
+        const realTimeClock = document.getElementById('realTimeClock');
+        const notification = document.getElementById('notification');
+        const notificationText = document.getElementById('notificationText');
+        
+        // 科目資訊顯示元素
+        const displaySubjectName = document.getElementById('displaySubjectName');
+        const displayExamDate = document.getElementById('displayExamDate');
+        const displayExamLocation = document.getElementById('displayExamLocation');
+        const examTimesDisplay = document.getElementById('examTimesDisplay');
+        const displayStartTime = document.getElementById('displayStartTime');
+        const displayEndTime = document.getElementById('displayEndTime');
+        const displayExtraTime = document.getElementById('displayExtraTime');
+        
+        // 設定表單元素
+        const subjectName = document.getElementById('subjectName');
+        const examLocation = document.getElementById('examLocation');
+        const examDate = document.getElementById('examDate');
+        const startTime = document.getElementById('startTime');
+        const endTime = document.getElementById('endTime');
+        const extraTimeCheck = document.getElementById('extraTimeCheck');
+        const extraTime = document.getElementById('extraTime');
+        const showTimesCheck = document.getElementById('showTimesCheck');
+        const saveSettingsBtn = document.getElementById('saveSettingsBtn');
+        const applySettingsBtn = document.getElementById('applySettingsBtn');
+        const refreshSavedBtn = document.getElementById('refreshSavedBtn');
+        const deleteAllBtn = document.getElementById('deleteAllBtn');
+        
+        // 計時器變數
+        let totalSeconds = 90 * 60; // 預設90分鐘
+        let timerInterval = null;
+        let isRunning = false;
+        let isPaused = false;
+        
+        // 儲存設定的唯一識別碼計數器
+        let settingCounter = 1;
+        
+        // 即時時間更新
+        function updateRealTimeClock() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('zh-TW', {hour12: false});
+            realTimeClock.textContent = timeString;
+        }
+        
+        // 更新主計時器顯示
+        function updateMainTimer() {
+            const hours = Math.floor(totalSeconds / 3600);
+            const minutes = Math.floor((totalSeconds % 3600) / 60);
+            const seconds = totalSeconds % 60;
+            
+            mainTimer.textContent = 
+                `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            // 根據剩餘時間更新狀態和顏色
+            if (totalSeconds <= 300) { // 最後5分鐘
+                mainTimer.style.color = '#f44336';
+                timerStatus.textContent = '最後5分鐘！';
+                timerStatus.style.backgroundColor = '#ffebee';
+                timerStatus.style.color = '#f44336';
+                
+                // 最後1分鐘閃爍效果
+                if (totalSeconds <= 60) {
+                    mainTimer.style.animation = totalSeconds % 2 === 0 ? 'none' : 'blink 1s infinite';
+                }
+            } else if (totalSeconds <= 600) { // 最後10分鐘
+                mainTimer.style.color = '#ff9800';
+                timerStatus.textContent = '最後10分鐘';
+                timerStatus.style.backgroundColor = '#fff3e0';
+                timerStatus.style.color = '#ff9800';
+            } else {
+                mainTimer.style.color = '#3f51b5';
+                timerStatus.textContent = isRunning ? '考試進行中' : '等待開始';
+                timerStatus.style.backgroundColor = '#e8eaf6';
+                timerStatus.style.color = '#3f51b5';
+            }
+        }
+        
+        // 更新科目資訊顯示
+        function updateSubjectInfo() {
+            // 更新科目名稱
+            displaySubjectName.textContent = subjectName.value;
+            
+            // 更新考試地點
+            displayExamLocation.textContent = examLocation.value || '未設定';
+            
+            // 格式化日期顯示
+            const date = new Date(examDate.value);
+            const formattedDate = date.toLocaleDateString('zh-TW', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                weekday: 'long'
+            });
+            displayExamDate.textContent = formattedDate;
+            
+            // 更新考試時間顯示
+            displayStartTime.textContent = startTime.value;
+            displayEndTime.textContent = endTime.value;
+            
+            // 更新加時時間顯示
+            if (extraTimeCheck.checked && parseInt(extraTime.value) > 0) {
+                displayExtraTime.textContent = `${extraTime.value}分鐘`;
+            } else {
+                displayExtraTime.textContent = '無';
+            }
+            
+            // 控制考試時間顯示區域
+            if (showTimesCheck.checked) {
+                examTimesDisplay.classList.add('active');
+            } else {
+                examTimesDisplay.classList.remove('active');
+            }
+        }
+        
+        // 開始計時
+        function startTimer() {
+            if (isRunning) return;
+            
+            isRunning = true;
+            isPaused = false;
+            timerStatus.textContent = '考試進行中';
+            
+            timerInterval = setInterval(() => {
+                if (totalSeconds > 0) {
+                    totalSeconds--;
+                    updateMainTimer();
+                } else {
+                    clearInterval(timerInterval);
+                    isRunning = false;
+                    timerStatus.textContent = '考試時間結束！';
+                    mainTimer.style.animation = 'pulse 1s infinite';
+                    
+                    // 播放提示音（模擬）
+                    playEndSound();
+                }
+            }, 1000);
+        }
+        
+        // 暫停計時
+        function pauseTimer() {
+            if (!isRunning) return;
+            
+            clearInterval(timerInterval);
+            isRunning = false;
+            isPaused = true;
+            timerStatus.textContent = '已暫停';
+        }
+        
+        // 重置計時
+        function resetTimer() {
+            clearInterval(timerInterval);
+            isRunning = false;
+            isPaused = false;
+            
+            // 重新計算總時間
+            calculateTotalTime();
+            updateMainTimer();
+            timerStatus.textContent = '等待開始';
+            mainTimer.style.animation = 'none';
+        }
+        
+        // 計算總時間
+        function calculateTotalTime() {
+            const start = startTime.value.split(':');
+            const end = endTime.value.split(':');
+            
+            // 計算基礎時間（分鐘）
+            const startMinutes = parseInt(start[0]) * 60 + parseInt(start[1]);
+            const endMinutes = parseInt(end[0]) * 60 + parseInt(end[1]);
+            let totalMinutes = endMinutes - startMinutes;
+            
+            // 如果跨天，調整
+            if (totalMinutes < 0) {
+                totalMinutes += 24 * 60;
+            }
+            
+            // 添加加時
+            if (extraTimeCheck.checked) {
+                totalMinutes += parseInt(extraTime.value) || 0;
+            }
+            
+            totalSeconds = totalMinutes * 60;
+        }
+        
+        // 套用設定
+        function applySettings() {
+            calculateTotalTime();
+            updateMainTimer();
+            updateSubjectInfo();
+            showNotification('設定已套用');
+        }
+        
+        // 儲存設定到localStorage
+        function saveSettings() {
+            // 取得當前時間作為識別名稱的一部分
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('zh-TW', {hour12: false}).substring(0, 5);
+            
+            // 建立設定物件
+            const setting = {
+                id: `setting_${Date.now()}_${settingCounter++}`,
+                name: `${subjectName.value} - ${timeString}`,
+                subjectName: subjectName.value,
+                examLocation: examLocation.value,
+                examDate: examDate.value,
+                startTime: startTime.value,
+                endTime: endTime.value,
+                extraTimeCheck: extraTimeCheck.checked,
+                extraTime: extraTime.value,
+                showTimesCheck: showTimesCheck.checked,
+                saveTime: now.toISOString()
+            };
+            
+            // 取得現有的設定
+            let savedSettings = JSON.parse(localStorage.getItem('examTimerSavedSettings') || '[]');
+            
+            // 添加新設定
+            savedSettings.push(setting);
+            
+            // 儲存回localStorage
+            localStorage.setItem('examTimerSavedSettings', JSON.stringify(savedSettings));
+            
+            // 更新顯示
+            displaySavedSettings();
+            
+            showNotification('設定已儲存');
+        }
+        
+        // 載入設定
+        function loadSetting(settingId) {
+            const savedSettings = JSON.parse(localStorage.getItem('examTimerSavedSettings') || '[]');
+            const setting = savedSettings.find(s => s.id === settingId);
+            
+            if (setting) {
+                subjectName.value = setting.subjectName;
+                examLocation.value = setting.examLocation || '';
+                examDate.value = setting.examDate;
+                startTime.value = setting.startTime;
+                endTime.value = setting.endTime;
+                extraTimeCheck.checked = setting.extraTimeCheck;
+                extraTime.value = setting.extraTime;
+                showTimesCheck.checked = setting.showTimesCheck !== undefined ? setting.showTimesCheck : true;
+                
+                showNotification('設定已載入');
+                applySettings();
+            }
+        }
+        
+        // 刪除設定
+        function deleteSetting(settingId) {
+            if (confirm('確定要刪除這個設定嗎？')) {
+                let savedSettings = JSON.parse(localStorage.getItem('examTimerSavedSettings') || '[]');
+                savedSettings = savedSettings.filter(s => s.id !== settingId);
+                localStorage.setItem('examTimerSavedSettings', JSON.stringify(savedSettings));
+                displaySavedSettings();
+                showNotification('設定已刪除');
+            }
+        }
+        
+        // 刪除所有設定
+        function deleteAllSettings() {
+            if (confirm('確定要刪除所有已儲存的設定嗎？此操作無法復原！')) {
+                localStorage.removeItem('examTimerSavedSettings');
+                displaySavedSettings();
+                showNotification('所有設定已刪除');
+            }
+        }
+        
+        // 顯示已儲存的設定列表
+        function displaySavedSettings() {
+            const savedSettings = JSON.parse(localStorage.getItem('examTimerSavedSettings') || '[]');
+            savedSettingsList.innerHTML = '';
+            
+            if (savedSettings.length === 0) {
+                savedSettingsList.innerHTML = `
+                    <div class="no-settings">
+                        <i class="fas fa-folder-open"></i>
+                        <p>尚未儲存任何設定</p>
+                        <p style="font-size: 0.9rem; margin-top: 10px;">儲存設定後會顯示在這裡</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // 按儲存時間排序（最新的在前面）
+            savedSettings.sort((a, b) => new Date(b.saveTime) - new Date(a.saveTime));
+            
+            savedSettings.forEach(setting => {
+                // 格式化儲存時間
+                const saveDate = new Date(setting.saveTime);
+                const formattedDate = saveDate.toLocaleDateString('zh-TW', {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric'
+                });
+                const formattedTime = saveDate.toLocaleTimeString('zh-TW', {hour12: false}).substring(0, 5);
+                
+                // 建立設定項目元素
+                const settingItem = document.createElement('div');
+                settingItem.className = 'saved-setting-item';
+                settingItem.innerHTML = `
+                    <div class="setting-info">
+                        <div class="setting-name">${setting.name}</div>
+                        <div class="setting-details">
+                            <span>地點: ${setting.examLocation || '未設定'}</span>
+                            <span>日期: ${new Date(setting.examDate).toLocaleDateString('zh-TW')}</span>
+                            <span>時間: ${setting.startTime} - ${setting.endTime}</span>
+                            <span>儲存: ${formattedDate} ${formattedTime}</span>
+                        </div>
+                    </div>
+                    <div class="setting-actions">
+                        <button class="action-btn load-btn" data-id="${setting.id}" title="載入此設定">
+                            <i class="fas fa-file-import"></i> 載入
+                        </button>
+                        <button class="action-btn delete-btn" data-id="${setting.id}" title="刪除此設定">
+                            <i class="fas fa-trash-alt"></i> 刪除
+                        </button>
+                    </div>
+                `;
+                
+                savedSettingsList.appendChild(settingItem);
+            });
+            
+            // 添加事件監聽器到新建立的按鈕
+            document.querySelectorAll('.load-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const settingId = e.target.closest('.load-btn').getAttribute('data-id');
+                    loadSetting(settingId);
+                });
+            });
+            
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const settingId = e.target.closest('.delete-btn').getAttribute('data-id');
+                    deleteSetting(settingId);
+                });
+            });
+        }
+        
+        // 顯示通知
+        function showNotification(text) {
+            notificationText.textContent = text;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+        
+        // 播放結束提示音（模擬）
+        function playEndSound() {
+            // 在實際應用中，這裡可以播放音頻檔案
+            console.log("考試時間結束！");
+        }
+        
+        // 初始化
+        function init() {
+            // 設定預設日期為明天
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            examDate.value = tomorrow.toISOString().split('T')[0];
+            
+            // 更新即時時鐘
+            updateRealTimeClock();
+            setInterval(updateRealTimeClock, 1000);
+            
+            // 初始更新主計時器
+            calculateTotalTime();
+            updateMainTimer();
+            updateSubjectInfo();
+            
+            // 顯示已儲存的設定
+            displaySavedSettings();
+            
+            // 事件監聽器
+            startBtn.addEventListener('click', startTimer);
+            pauseBtn.addEventListener('click', pauseTimer);
+            resetBtn.addEventListener('click', resetTimer);
+            
+            settingsToggle.addEventListener('click', () => {
+                settingsContent.classList.toggle('active');
+                settingsToggleIcon.classList.toggle('fa-chevron-down');
+                settingsToggleIcon.classList.toggle('fa-chevron-up');
+            });
+            
+            savedSettingsToggle.addEventListener('click', () => {
+                savedSettingsContent.classList.toggle('active');
+                savedSettingsToggleIcon.classList.toggle('fa-chevron-down');
+                savedSettingsToggleIcon.classList.toggle('fa-chevron-up');
+            });
+            
+            saveSettingsBtn.addEventListener('click', saveSettings);
+            applySettingsBtn.addEventListener('click', applySettings);
+            refreshSavedBtn.addEventListener('click', displaySavedSettings);
+            deleteAllBtn.addEventListener('click', deleteAllSettings);
+            
+            // 加時核取方塊事件
+            extraTimeCheck.addEventListener('change', () => {
+                extraTime.disabled = !extraTimeCheck.checked;
+                updateSubjectInfo();
+            });
+            
+            // 顯示時間核取方塊事件
+            showTimesCheck.addEventListener('change', updateSubjectInfo);
+            
+            // 其他設定變更事件
+            subjectName.addEventListener('input', updateSubjectInfo);
+            examLocation.addEventListener('input', updateSubjectInfo);
+            examDate.addEventListener('change', updateSubjectInfo);
+            startTime.addEventListener('change', updateSubjectInfo);
+            endTime.addEventListener('change', updateSubjectInfo);
+            extraTime.addEventListener('input', updateSubjectInfo);
+            
+            // 初始禁用加時選擇（如果未選中）
+            extraTime.disabled = !extraTimeCheck.checked;
+            
+            // 添加CSS動畫
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes blink {
+                    0%, 100% { opacity: 1; }
+                    50% { opacity: 0.5; }
+                }
+                @keyframes pulse {
+                    0%, 100% { transform: scale(1); }
+                    50% { transform: scale(1.05); }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+        
+        // 頁面載入完成後初始化
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
